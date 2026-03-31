@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mabl Failure Report</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="container">
+      <h1>Mabl Failure Report</h1>
+      <p class="hint">Enter a Plan Run ID to get concise test failure reasons.</p>
+
+      <form id="reportForm">
+        <label for="planRunId">Plan Run ID</label>
+        <input id="planRunId" name="planRunId" placeholder="planRunId" />
+
+        <button type="submit">Generate report</button>
+      </form>
+
+      <section id="summary" class="card hidden"></section>
+      <section id="controls" class="card hidden"></section>
+      <section id="grouping" class="card hidden"></section>
+      <section id="results" class="card hidden"></section>
+      <section id="error" class="card error hidden"></section>
+
+      <footer class="custom-footer">
+        This is a custom Reporting tool, not mabl official. The mabl docs site content is dynamic, so this
+        project uses the confirmed documented endpoints and robust field extraction logic to build concise failure
+        reasons.
+      </footer>
+    </main>
+
+    <div id="detailModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+      <div class="modal-content">
+        <button id="detailModalClose" class="modal-close" type="button" aria-label="Close">X</button>
+        <h3 id="detailTitle">Failure detail</h3>
+        <p id="detailBody"></p>
+      </div>
+    </div>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
