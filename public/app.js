@@ -118,6 +118,9 @@ function renderControls() {
       [
         "testName",
         "status",
+        "scenarioId",
+        "scenarioName",
+        "failedStepNumber",
         "failureReason",
         "failureReasonTooltip",
         "testRunUrl",
@@ -130,6 +133,9 @@ function renderControls() {
       ...tests.map((test) => [
         test.testName || "",
         test.status || "",
+        test.scenarioId || "",
+        test.scenarioName || "",
+        test.failedStepNumber != null ? String(test.failedStepNumber) : "",
         test.failureReason || "",
         test.failureReasonTooltip || "",
         test.testRunUrl || "",
@@ -197,10 +203,14 @@ function renderResults(report) {
         const detailButton = detailText
           ? `<button type="button" class="detail-btn" data-row="${index}" aria-label="Show detail">View</button>`
           : "-";
+        const stepCell =
+          test.failedStepNumber != null ? escapeHtml(String(test.failedStepNumber)) : "—";
         return `
       <tr>
         <td>${escapeHtml(test.testName || "-")}</td>
         <td>${statusText}</td>
+        <td>${escapeHtml(test.scenarioName || test.scenarioId || "-")}</td>
+        <td>${stepCell}</td>
         <td>${linkHtml}</td>
         <td>${reasonText}</td>
         <td>${detailButton}</td>
@@ -217,6 +227,8 @@ function renderResults(report) {
         <tr>
           <th>Test</th>
           <th>Status</th>
+          <th>Scenario</th>
+          <th>Failed step</th>
           <th>Link</th>
           <th>Failure reason</th>
           <th>Detail</th>

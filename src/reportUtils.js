@@ -8,6 +8,32 @@ function firstTruthy(values) {
   return values.find(Boolean);
 }
 
+function pickFailedStepNumber(testRun) {
+  const fromSummary = firstTruthy([
+    testRun?.failure_summary?.step_number,
+    testRun?.failure_summary?.stepNumber
+  ]);
+  if (fromSummary != null && fromSummary !== "") {
+    const n = Number(fromSummary);
+    return Number.isFinite(n) ? n : null;
+  }
+
+  const stepCandidates = toArray(testRun?.steps).filter((step) =>
+    String(step?.status || "").toUpperCase().includes("FAIL")
+  );
+  const first = stepCandidates[0];
+  if (!first) return null;
+  const fromStep = firstTruthy([
+    first.step_number,
+    first.stepNumber,
+    first.index,
+    first.stepIndex
+  ]);
+  if (fromStep == null || fromStep === "") return null;
+  const n = Number(fromStep);
+  return Number.isFinite(n) ? n : null;
+}
+
 function pickFailureInfo(testRun) {
   if (testRun?.failure_analysis?.headline) {
     return {
@@ -50,6 +76,23 @@ function normalizeTestRun(testRun, parentPlanRunId) {
 
   const isPassedStatus = status.includes("PASS") || status === "COMPLETED";
   const failureInfo = isPassedStatus ? null : pickFailureInfo(testRun);
+  const failedStepNumber = isPassedStatus ? null : pickFailedStepNumber(testRun);
+  const scenarioId = firstTruthy([
+    testRun?.scenarioId,
+    testRun?.scenario_id,
+    testRun?.dataTableScenarioId,
+    testRun?.data_table_scenario_id,
+    testRun?.dataTableScenario?.id,
+    testRun?.data_table_scenario?.id
+  ]);
+  const scenarioName = firstTruthy([
+    testRun?.scenarioName,
+    testRun?.scenario_name,
+    testRun?.dataTableScenarioName,
+    testRun?.data_table_scenario_name,
+    testRun?.dataTableScenario?.name,
+    testRun?.data_table_scenario?.name
+  ]);
 
   return {
     planRunId: parentPlanRunId || testRun?.planRunId || testRun?.plan_run_id || null,
@@ -59,6 +102,9 @@ function normalizeTestRun(testRun, parentPlanRunId) {
     testName: firstTruthy([testRun?.testName, testRun?.test_name, testRun?.name, testRun?.test?.name]) || "Unnamed test",
     testRunUrl: firstTruthy([testRun?.testRunAppUrl, testRun?.test_run_app_url]) || null,
     status,
+    scenarioId: scenarioId || null,
+    scenarioName: scenarioName || null,
+    failedStepNumber,
     failureReason: failureInfo?.reason || null,
     failureReasonTooltip: failureInfo?.tooltip || null,
     startedAt:
